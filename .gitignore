@@ -8,3 +8,6 @@ AI_SETUP_PROMPT.md
 .DS_Store
 node_modules/
 build_data.mjs
+publish_gh.mjs
+daily_log.json
+.eric_cache.json
