@@ -1,0 +1,10 @@
+data.plain.json
+.passcode
+sync_wx.py
+encrypt.mjs
+deploy.sh
+data.template.json
+AI_SETUP_PROMPT.md
+.DS_Store
+node_modules/
+build_data.mjs
