@@ -473,6 +473,7 @@
             本轮目标 <strong>$1.5M 种子轮</strong>，香港/海外主体瞄准全球化上市。<strong>优先美元与一线市场化双币基金</strong>，谨慎评估含强国资限制的条款；会谈一律投屏 3 分钟跨源穿透 Demo，直出 Aha Moment。
           </div>
         </div>
+        <div id="dailyLogBox" style="margin-top:10px;display:none;"></div>
       </section>
 
       <section class="context-panel" id="alertPanel" style="border-left:4px solid #EA4335;"></section>
@@ -683,6 +684,29 @@ function renderAll() {
   ap.style.display = al.length ? 'block' : 'none';
   const lc = { red: '#D93025', yellow: '#B06000', blue: '#1A73E8' };
   ap.innerHTML = `<div class="ctx-head"><h2>🚨 Tony × Eric 合并后需立即处理（${al.length}）</h2></div>` + al.map(a => `<div style="font-size:12.5px;padding:4px 0;color:${lc[a.level]||'#444'}">● ${esc(a.text)}</div>`).join('');
+  const logs = Array.isArray(boardData.dailyLogs) ? boardData.dailyLogs.slice(0, 7) : [];
+  const dlb = document.getElementById('dailyLogBox');
+  if (dlb) {
+    if (logs.length) {
+      dlb.style.display = 'block';
+      dlb.innerHTML = `<div style="background:var(--bg);border:1px solid var(--border-soft);border-left:4px solid #1A73E8;border-radius:12px;padding:10px 12px;">
+        <div style="font-size:12.5px;font-weight:700;color:#1A73E8;margin-bottom:6px;">📅 每日融资进展上下文（每晚 23:55 自动归档）</div>
+        ${logs.map(l => {
+          const pts = []
+            .concat(Array.isArray(l.highlights) ? l.highlights : [])
+            .concat(Array.isArray(l.ericUpdates) ? l.ericUpdates.map(x => `[Eric] ${x}`) : [])
+            .concat(Array.isArray(l.tonyUpdates) ? l.tonyUpdates.map(x => `[Tony] ${x}`) : []);
+          return `<div style="padding:5px 0;border-top:1px solid var(--border-soft);font-size:12px;color:var(--text-2);">
+            <strong style="color:var(--text);">${esc(l.date || '')}</strong>${l.summary ? ` · ${esc(l.summary)}` : ''}
+            ${pts.length ? `<ul style="margin:3px 0 0 18px;padding:0;line-height:1.5;">${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+          </div>`;
+        }).join('')}
+      </div>`;
+    } else {
+      dlb.style.display = 'none';
+      dlb.innerHTML = '';
+    }
+  }
   const hot = items.filter(i => i.stage === 'dd' || i.stage === 'scheduled');
   document.getElementById('milestoneChips').innerHTML = hot.map(m => {
     const isToday = (m.meeting || '').includes('今天');
