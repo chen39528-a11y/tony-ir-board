@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Zortex Vision · 种子轮 ($1.5M) 实时融资推进看板</title>
+  <style>
+    :root {
+      --bg: #F6F8FC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F4F9;
+      --border: #E0E5EC;
+      --border-soft: #EDF0F5;
+      --text: #1F1F1F;
+      --text-2: #444746;
+      --muted: #5F6368;
+      --g-blue: #1A73E8;
+      --g-blue-soft: #E8F0FE;
+      --g-red: #EA4335;
+      --g-red-soft: #FCE8E6;
+      --g-yellow: #F9AB00;
+      --g-yellow-soft: #FEF7E0;
+      --g-green: #1E8E3E;
+      --g-green-bright: #34A853;
+      --g-green-soft: #E6F4EA;
+      --g-purple: #8430CE;
+      --g-purple-soft: #F3E8FD;
+      --g-cyan: #007B83;
+      --g-cyan-soft: #E4F7FB;
+      --shadow-sm: 0 1px 2px rgba(60,64,67,0.08), 0 1px 3px 1px rgba(60,64,67,0.05);
+      --shadow-md: 0 6px 20px rgba(60,64,67,0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Google Sans", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    .g-stripe { height: 4px; width: 100%; display: flex; position: sticky; top: 0; z-index: 60; }
+    .g-stripe span { flex: 1; }
+
+    /* Passcode Gate */
+    .gate {
+      min-height: calc(100vh - 4px); display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .gate.hidden { display: none; }
+    .gate-card {
+      width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 28px 26px; box-shadow: var(--shadow-md); text-align: center;
+    }
+    .gate-card .g-emblem { margin: 0 auto 14px; width: 44px; height: 44px; padding: 10px; gap: 4px; }
+    .gate-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .gate-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+    .gate-input {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 999px; padding: 10px 16px;
+      font-size: 14px; text-align: center; outline: none; margin-bottom: 10px; background: var(--bg);
+    }
+    .gate-input:focus { border-color: var(--g-blue); background: var(--surface); }
+    .gate-err { font-size: 12px; color: var(--g-red); min-height: 18px; margin-bottom: 8px; }
+    .gate-btn {
+      width: 100%; border: none; border-radius: 999px; padding: 10px 18px; font-size: 13.5px;
+      font-weight: 700; background: var(--g-blue); color: #fff; cursor: pointer; transition: 0.15s;
+    }
+    .gate-btn:hover { background: #1557B0; }
+
+    /* Main App */
+    .app { display: none; }
+    .app.visible { display: block; }
+    .container { max-width: 1480px; margin: 0 auto; padding: 14px 18px 28px; }
+
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .g-emblem {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--surface);
+      border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 8px; flex-shrink: 0;
+    }
+    .g-emblem i { border-radius: 50%; display: block; }
+    .title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .title-row h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+    .badge-round { font-size: 11.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--g-blue); color: #fff; }
+    .badge-live {
+      font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      background: var(--g-green-soft); color: var(--g-green); display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pulse {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--g-green-bright);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .search-pill {
+      display: flex; align-items: center; gap: 6px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; box-shadow: var(--shadow-sm);
+    }
+    .search-pill:focus-within { border-color: var(--g-blue); }
+    .search-pill input { border: none; outline: none; background: transparent; font-size: 12.5px; color: var(--text); width: 145px; }
+    .select-pill {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; font-size: 12.5px; font-weight: 500; color: var(--text); outline: none; cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: 0.15s; box-shadow: var(--shadow-sm);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-purple-soft { background: var(--g-purple-soft); border-color: transparent; color: var(--g-purple); }
+    .btn-purple-soft:hover { background: var(--g-purple); color: #fff; }
+    .btn-blue-soft { background: var(--g-blue-soft); border-color: transparent; color: var(--g-blue); }
+    .btn-blue-soft:hover { background: var(--g-blue); color: #fff; }
+    .btn-green-soft { background: var(--g-green-soft); border-color: transparent; color: var(--g-green); }
+    .btn-green-soft:hover { background: var(--g-green); color: #fff; }
+    .btn-active { background: var(--g-blue); border-color: var(--g-blue); color: #fff; }
+    .btn-active:hover { background: #1557B0; border-color: #1557B0; color: #fff; }
+
+    .context-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .context-panel.hidden { display: none; }
+    .ctx-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .ctx-head h2 { font-size: 13.5px; font-weight: 700; }
+    .ctx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 1024px) { .ctx-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .ctx-grid { grid-template-columns: 1fr; } }
+    .ctx-card {
+      background: var(--bg); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 10px 12px; border-left: 4px solid var(--g-blue); font-size: 12px; color: var(--text-2);
+    }
+    .ctx-card h3 { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+
+    .strip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 10px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .strip-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 360px; min-width: 0; }
+    .strip-label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+    .mchip {
+      border: none; border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      max-width: 100%; text-align: left; transition: 0.15s;
+    }
+    .mchip:hover { opacity: 0.88; transform: translateY(-1px); }
+    .strip-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; flex-shrink: 0; max-width: 100%; }
+    .funnel-bar { width: 180px; height: 10px; border-radius: 999px; background: var(--surface-alt); display: flex; gap: 2px; padding: 2px; overflow: hidden; }
+    .funnel-bar span { height: 100%; border-radius: 999px; }
+    .funnel-text { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+    @media (max-width: 900px) {
+      .strip { flex-direction: column; align-items: stretch; }
+      .strip-right { justify-content: space-between; }
+    }
+
+    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
+    @media (max-width: 1120px) { .bento { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) { .bento { grid-template-columns: 1fr; } }
+    .bento.hidden { display: none; }
+
+    .stage-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-sm); }
+    .stage-rail { height: 5px; width: 100%; }
+    .stage-head { padding: 9px 13px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-soft); }
+    .stage-head-left { display: flex; align-items: center; gap: 8px; }
+    .stage-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .stage-name { font-size: 13px; font-weight: 700; }
+    .stage-count { font-size: 11.5px; font-weight: 700; color: #fff; padding: 1px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+
+    .inv-row { padding: 9px 12px; border-bottom: 1px solid var(--border-soft); cursor: pointer; transition: background 0.12s; }
+    .inv-row:last-child { border-bottom: none; }
+    .inv-row:hover { background: #F5F8FD; }
+    .inv-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .inv-id { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .tier { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 999px; line-height: 1.1; flex-shrink: 0; }
+    .org-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .person-name { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inv-tags { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .chip { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; line-height: 1.2; white-space: nowrap; }
+    .inv-meta { font-size: 12px; color: var(--text-2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inv-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .dossier-view { display: none; flex-direction: column; gap: 14px; }
+    .dossier-view.active { display: flex; }
+    .dossier-group-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; padding: 4px 2px; }
+    .dossier-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 960px) { .dossier-cards { grid-template-columns: 1fr; } }
+    .d-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow-sm); cursor: pointer; transition: 0.15s; }
+    .d-card:hover { box-shadow: var(--shadow-md); border-color: var(--g-blue); }
+    .d-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .d-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
+    @media (max-width: 600px) { .d-grid { grid-template-columns: 1fr; } }
+    .d-box { background: var(--bg); border-radius: 10px; padding: 8px 10px; }
+    .d-box-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .d-box-val { color: var(--text-2); line-height: 1.5; }
+
+    .backdrop { position: fixed; inset: 0; background: rgba(31,31,31,0.45); z-index: 80; display: none; justify-content: flex-end; }
+    .backdrop.open { display: flex; }
+    .drawer {
+      width: 520px; max-width: 96vw; height: 100vh; overflow-y: auto; background: var(--surface);
+      box-shadow: -8px 0 28px rgba(0,0,0,0.18); padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .drawer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .drawer-title { font-size: 17px; font-weight: 700; }
+    .drawer-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .section-box { background: var(--bg); border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px; }
+    .section-title { font-size: 12px; font-weight: 700; color: var(--g-blue); margin-bottom: 6px; }
+    .section-body { font-size: 13px; color: var(--text-2); line-height: 1.65; }
+    .kv-list { display: grid; grid-template-columns: 82px 1fr; gap: 6px 10px; font-size: 12.5px; }
+    .kv-k { color: var(--muted); font-weight: 600; }
+    .kv-v { color: var(--text); }
+
+    .footer { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+    .link-btn { background: none; border: none; color: var(--g-blue); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .link-btn:hover { text-decoration: underline; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 100;
+      background: #1F1F1F; color: #fff; padding: 8px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.2s; box-shadow: var(--shadow-md);
+    }
+    .toast.show { opacity: 1; }
+
+    /* Review Report & Transcript View */
+    .review-view { display: none; flex-direction: column; gap: 14px; }
+    .review-view.active { display: flex; }
+    .rv-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px;
+    }
+    .rv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .rv-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
+    .rv-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .rv-exec {
+      background: #F4F8FF; border: 1px solid #D2E3FC; border-left: 4px solid var(--g-blue);
+      border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .rv-exec-item { font-size: 12.5px; color: var(--text); line-height: 1.55; }
+    .rv-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+    @media (max-width: 960px) { .rv-two-col { grid-template-columns: 1fr; } }
+    .rv-col-box {
+      background: var(--bg); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .rv-col-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .rv-mini {
+      background: var(--surface); border: 1px solid var(--border-soft); border-radius: 10px;
+      padding: 9px 11px; font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .rv-mini.good { border-left: 3px solid var(--g-green-bright); }
+    .rv-mini.red { border-left: 3px solid var(--g-red); }
+    .rv-mini.yellow { border-left: 3px solid var(--g-yellow); }
+    .rv-mini.blue { border-left: 3px solid var(--g-blue); }
+    .rv-mini-title { font-size: 12.5px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .rv-mini-body { color: var(--text-2); line-height: 1.55; }
+    .rv-mini-meta { color: var(--muted); font-size: 11.5px; }
+
+    .doubt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 960px) { .doubt-grid { grid-template-columns: 1fr; } }
+    .doubt-card {
+      background: var(--bg); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;
+    }
+    .doubt-card.red { border-left: 4px solid var(--g-red); }
+    .doubt-card.yellow { border-left: 4px solid var(--g-yellow); }
+    .doubt-card.green { border-left: 4px solid var(--g-green-bright); }
+    .doubt-q { font-size: 13px; font-weight: 700; color: var(--text); }
+    .doubt-row { color: var(--text-2); line-height: 1.55; }
+    .doubt-label { font-weight: 700; color: var(--muted); }
+
+    .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 960px) { .action-grid { grid-template-columns: 1fr; } }
+    .action-card {
+      background: #FEF7E0; border: 1px solid #FAD265; border-radius: 12px;
+      padding: 10px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+
+    .mtg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 900px) { .mtg-tabs { grid-template-columns: 1fr; } }
+    .mtg-tab {
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 11px 14px; border-radius: 14px; text-align: left;
+      cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; gap: 5px;
+    }
+    .mtg-tab:hover { border-color: var(--g-blue); background: var(--surface); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .mtg-tab.active { background: #EEF4FF; border-color: var(--g-blue); box-shadow: 0 0 0 2px rgba(26,115,232,0.14); }
+    .mtg-tab-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .mtg-tab-pair { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.35; }
+    .mtg-tab-status { font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .rv-subtabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .rv-subtab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+      padding: 7px 15px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+    .rv-subtab:hover { background: var(--surface-alt); }
+    .rv-subtab.active { background: var(--g-purple); border-color: var(--g-purple); color: #fff; }
+
+    .matchup-banner {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch;
+      background: linear-gradient(135deg, #F6FAFF 0%, #FAF5FF 100%);
+      border: 1.5px solid #D7E3FC; border-radius: 14px; padding: 14px 16px;
+    }
+    @media (max-width: 780px) { .matchup-banner { grid-template-columns: 1fr; } }
+    .side-box {
+      background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 10px 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .side-box.ours { border-left: 4px solid var(--g-green-bright); }
+    .side-box.theirs { border-left: 4px solid var(--g-purple); }
+    .side-label { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; }
+    .side-box.ours .side-label { color: var(--g-green); }
+    .side-box.theirs .side-label { color: var(--g-purple); }
+    .person-pill { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+    .person-pill strong { font-size: 14px; color: var(--text); }
+    .person-pill span { font-size: 12px; color: var(--muted); }
+    .matchup-vs {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 0 6px; text-align: center;
+    }
+    .vs-circle {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--g-blue); color: #fff;
+      font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .vs-meta { font-size: 11px; color: var(--muted); font-weight: 600; max-width: 150px; line-height: 1.35; }
+    .pending-banner {
+      background: #FEF7E0; border: 1px solid #FAD265; border-left: 4px solid var(--g-yellow);
+      border-radius: 10px; padding: 9px 12px; font-size: 12px; color: #5B3800; line-height: 1.55; margin-bottom: 8px;
+    }
+    .inv-recap-link {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 5px;
+      font-size: 11.5px; font-weight: 700; color: var(--g-purple); background: var(--g-purple-soft);
+      padding: 2px 9px; border-radius: 999px; border: none; cursor: pointer; transition: 0.15s;
+    }
+    .inv-recap-link:hover { background: var(--g-purple); color: #fff; }
+
+    .mtg-meta-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      background: var(--bg); border: 1px solid var(--border-soft); border-radius: 12px; padding: 11px 13px;
+      font-size: 12px;
+    }
+    @media (max-width: 720px) { .mtg-meta-grid { grid-template-columns: 1fr; } }
+    .mtg-sec-title {
+      font-size: 13.5px; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border-soft);
+    }
+
+    .ts-list { display: flex; flex-direction: column; gap: 8px; }
+    .ts-row {
+      display: grid; grid-template-columns: 58px 132px 1fr; gap: 10px; align-items: start;
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-soft); background: var(--bg);
+      font-size: 12.5px; line-height: 1.65;
+    }
+    @media (max-width: 700px) { .ts-row { grid-template-columns: 1fr; gap: 4px; } }
+    .ts-row.investor { background: #F9F5FF; border-color: #E6D4FA; }
+    .ts-row.self { background: #F7FAFD; border-color: #DFE8F6; }
+    .ts-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 700;
+      color: var(--g-blue); background: var(--g-blue-soft); padding: 2px 7px; border-radius: 999px;
+      text-align: center; white-space: nowrap;
+    }
+    .ts-spk { font-weight: 700; font-size: 12px; color: var(--text); }
+    .ts-row.investor .ts-spk { color: var(--g-purple); }
+    .ts-row.self .ts-spk { color: var(--g-green); }
+    .ts-txt { color: var(--text); }
+    .ts-txt mark { background: #FEF08A; color: #1F1F1F; padding: 0 2px; border-radius: 3px; }
+    .pill-mini {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--g-purple-soft); color: var(--g-purple); border: none; cursor: pointer;
+    }
+    .pill-mini.active { background: var(--g-purple); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="g-stripe">
+    <span style="background:#1A73E8"></span>
+    <span style="background:#EA4335"></span>
+    <span style="background:#FBBC04"></span>
+    <span style="background:#34A853"></span>
+  </div>
+
+  <!-- Passcode Gate (End-to-End Encrypted in Browser) -->
+  <section class="gate" id="gate">
+    <div class="gate-card">
+      <div class="g-emblem">
+        <i style="background:#1A73E8"></i>
+        <i style="background:#EA4335"></i>
+        <i style="background:#FBBC04"></i>
+        <i style="background:#34A853"></i>
+      </div>
+      <h2>Zortex 融资推进看板</h2>
+      <p>团队内部加密实时看板（AES-256-GCM 端侧解密）<br/>输入团队口令即可实时查看最新融资进展</p>
+      <input class="gate-input" id="passInput" type="password" placeholder="请输入团队访问口令" autocomplete="off" />
+      <div class="gate-err" id="gateErr"></div>
+      <button class="gate-btn" id="btnUnlock">解锁进入</button>
+    </div>
+  </section>
+
+  <!-- Main Live Dashboard -->
+  <div class="app" id="app">
+    <div class="container">
+      <header class="header">
+        <div class="brand">
+          <div class="g-emblem">
+            <i style="background:#1A73E8"></i>
+            <i style="background:#EA4335"></i>
+            <i style="background:#FBBC04"></i>
+            <i style="background:#34A853"></i>
+          </div>
+          <div>
+            <div class="title-row">
+              <h1>Zortex Vision · 实时融资推进看板</h1>
+              <span class="badge-round" id="roundBadge">Seed Round · $1.5M</span>
+              <span class="badge-live"><i class="pulse"></i>每 30 秒自动同步</span>
+            </div>
+            <div class="subtitle" id="subMeta">数据同步中...</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="search-pill">
+            <svg width="14" height="14" fill="none" stroke="#5F6368" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="searchInput" type="text" placeholder="搜索机构 / 投资人 / 案例..." />
+          </div>
+          <select id="typeFilter" class="select-pill">
+            <option value="all">全部基金属性</option>
+            <option value="usd">美元 / 一线双币</option>
+            <option value="rmb">市场化人民币</option>
+            <option value="cvc">产业战投 CVC</option>
+            <option value="fa">生态 / FA 渠道</option>
+            <option value="s-only">只看 S 级核心</option>
+          </select>
+          <select id="ownerFilter" class="select-pill">
+            <option value="all">全部负责人</option>
+            <option value="Tony">Tony 线</option>
+            <option value="Eric">Eric 线</option>
+            <option value="Kwun">Kwun 线</option>
+          </select>
+          <button class="btn" id="btnToggleUnreplied" title="默认仅显示已回复/推进中的机构；有新回复时会自动弹出">👁 隐藏未回复中</button>
+          <button class="btn btn-green-soft" id="btnRefresh">↻ 立即刷新</button>
+          <button class="btn btn-purple-soft" id="btnContext">项目上下文</button>
+          <button class="btn btn-active" id="btnViewBento">一屏总览</button>
+          <button class="btn" id="btnViewDossier">完整档案</button>
+          <button class="btn" id="btnViewReview">🎙 会谈复盘 &amp; 逐字稿 <span id="reviewCountBadge" style="font-size:11px;opacity:0.85;"></span></button>
+          <button class="btn btn-blue-soft" id="btnCopySummary">复制周报</button>
+        </div>
+      </header>
+
+      <section class="context-panel" id="contextPanel">
+        <div class="ctx-head">
+          <h2>📌 本轮融资上下文与团队统一口径</h2>
+          <button class="link-btn" onclick="toggleContext()">收起上下文</button>
+        </div>
+        <div class="ctx-grid">
+          <div class="ctx-card" style="border-left-color:#1A73E8">
+            <h3 style="color:#1A73E8">1. 产品核心定位</h3>
+            <strong>Vision</strong> 是 Zortex 研发的、可连接任何 AI 软硬件的<strong>端侧个人世界模型</strong>（非通用世界模型）。通过 200+ 本地连接器与自研预测算法，成为能代表用户行动的个人智能底座。
+          </div>
+          <div class="ctx-card" style="border-left-color:#34A853">
+            <h3 style="color:#1E8E3E">2. 核心增长与技术壁垒</h3>
+            上线累计激活 <strong>10 万+</strong>，深度用户（接入 ≥50 源）<strong>7 日留存 91%</strong>；100% 本地加密运行（$0 自建推理 GPU）；底层开源刷新 <strong>438 项矩阵乘法基准纪录</strong>（GitHub 可复现）。
+          </div>
+          <div class="ctx-card" style="border-left-color:#8430CE">
+            <h3 style="color:#8430CE">3. 商业模式：AI 时代的 Plaid</h3>
+            个人本地版永久免费铺装机；当期靠<strong>高敏机构标准本地版 + 可选端到端加密云同步</strong>拿现金流；中期向 AI 应用/硬件收<strong>按量授权与预装费</strong>；终局做忠于用户的买方代理交易路由。
+          </div>
+          <div class="ctx-card" style="border-left-color:#EA4335">
+            <h3 style="color:#EA4335">4. 融资架构与推进原则</h3>
+            本轮目标 <strong>$1.5M 种子轮</strong>，香港/海外主体瞄准全球化上市。<strong>优先美元与一线市场化双币基金</strong>，谨慎评估含强国资限制的条款；会谈一律投屏 3 分钟跨源穿透 Demo，直出 Aha Moment。
+          </div>
+        </div>
+      </section>
+
+      <section class="context-panel" id="alertPanel" style="border-left:4px solid #EA4335;"></section>
+
+      <section class="strip">
+        <div class="strip-left">
+          <span class="strip-label">近期重点推进</span>
+          <div class="chips" id="milestoneChips"></div>
+        </div>
+        <div class="strip-right">
+          <div class="funnel-bar" id="funnelBar"></div>
+          <span class="funnel-text" id="funnelSummary"></span>
+        </div>
+      </section>
+
+      <section class="bento" id="bentoGrid"></section>
+      <section class="dossier-view" id="dossierView"></section>
+      <section class="review-view" id="reviewView"></section>
+
+      <footer class="footer">
+        <span>🔒 端到端 AES-256-GCM 加密 · 后台每 15 分钟巡检微信并自动推送更新，网页每 30 秒静默拉取</span>
+        <div style="display:flex;gap:14px;">
+          <button class="link-btn" id="btnExportCsv">导出 CSV</button>
+          <button class="link-btn" style="color:#5F6368" id="btnLogout">锁定退出</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Dossier Drawer -->
+  <div class="backdrop" id="drawerBackdrop">
+    <div class="drawer">
+      <div class="drawer-top">
+        <div>
+          <div class="drawer-title" id="dOrgTitle"></div>
+          <div class="drawer-sub" id="dPersonSub"></div>
+        </div>
+        <button class="btn" onclick="closeDrawer()">关闭</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="dBadges"></div>
+      <div class="section-box">
+        <div class="section-title">🏢 机构介绍（Firm Profile）</div>
+        <div class="section-body" id="dFirmIntro"></div>
+      </div>
+      <div class="section-box">
+        <div class="section-title" style="color:#1E8E3E">👤 投资人画像与决策链（Investor Profile）</div>
+        <div class="section-body" id="dInvestorBio"></div>
+      </div>
+      <div class="section-box">
+        <div class="section-title" style="color:#8430CE">📌 当前对接情况（Engagement Status）</div>
+        <div class="section-body" id="dStatusDetail"></div>
+      </div>
+      <div class="section-box" style="border-left:4px solid #EA4335;">
+        <div class="section-title" style="color:#EA4335">🎯 下一步动作与团队协同</div>
+        <div class="kv-list">
+          <div class="kv-k">关键节点</div><div class="kv-v" id="dMeetingVal"></div>
+          <div class="kv-k">配合角色</div><div class="kv-v" id="dOwnerVal"></div>
+          <div class="kv-k">执行策略</div><div class="kv-v" id="dNextVal"></div>
+        </div>
+      </div>
+      <div class="section-box" id="dMeetingBox" style="display:none;border-left:4px solid #8430CE;background:#FAF6FF;">
+        <div class="section-title" style="color:#8430CE;display:flex;justify-content:space-between;align-items:center;">
+          <span>🎙 本机构会谈复盘与精校逐字稿</span>
+          <span id="dMeetingBadge" class="chip" style="background:#F3E8FD;color:#8430CE;"></span>
+        </div>
+        <div class="section-body" id="dMeetingSummary" style="margin-bottom:8px;"></div>
+        <button class="btn btn-purple-soft" id="btnJumpToMeeting" style="font-size:12px;">查看完整复盘总览 &amp; 精校逐字稿 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已更新</div>
+
+<script>
+const PASS_KEY = 'zortex_ir_board_pass_v1';
+const STAGES = [
+  { id: 'dd',        title: '重点推进 · 冲合伙人', color: '#8430CE', soft: '#F3E8FD' },
+  { id: 'scheduled', title: '已约会 · 排期中',     color: '#34A853', soft: '#E6F4EA' },
+  { id: 'replied',   title: '已回复 · 待约时间',   color: '#1A73E8', soft: '#E8F0FE' },
+  { id: 'sent',      title: '已发资料 · 待跟进',   color: '#F9AB00', soft: '#FEF7E0' },
+  { id: 'todo',      title: '待触达 · 高优储备',   color: '#EA4335', soft: '#FCE8E6' },
+  { id: 'hold',      title: '生态渠道 · 观察协同', color: '#5F6368', soft: '#F1F3F4' },
+  { id: 'pass',      title: '已 Pass · 拒因归档',   color: '#9AA0A6', soft: '#F8F9FA' },
+];
+function staleChip(t) {
+  if (!t) return '';
+  const full = /^\d{4}-/.test(t) ? t : `2026-${t}`;
+  const days = Math.max(0, Math.floor((Date.now() - new Date(full.replace(' ', 'T') + ':00+08:00')) / 86400000));
+  if (isNaN(days)) return '';
+  const c = days >= 7 ? ['#FCE8E6','#D93025'] : days >= 3 ? ['#FEF7E0','#B06000'] : ['#E6F4EA','#1E8E3E'];
+  return `<span class="chip" style="background:${c[0]};color:${c[1]}">⏱ ${days}天</span>`;
+}
+const TYPE_META = {
+  usd: { label: '美元/双币', color: '#1E8E3E', bg: '#E6F4EA' },
+  rmb: { label: '市场化RMB', color: '#1A73E8', bg: '#E8F0FE' },
+  cvc: { label: 'CVC战投',   color: '#8430CE', bg: '#F3E8FD' },
+  fa:  { label: '生态/FA',   color: '#007B83', bg: '#E4F7FB' },
+  soe: { label: '含国资',    color: '#D93025', bg: '#FCE8E6' },
+};
+
+const REPLIED_STAGES = new Set(['dd', 'scheduled', 'replied']);
+
+let boardData = null;
+let activePass = '';
+let lastUpdatedAt = '';
+let pollTimer = null;
+let activeView = 'bento';
+let reviewSubTab = 'meetings'; // 'meetings' | 'playbook'
+let showUnreplied = false; // 默认隐藏未回复/待触达/储备池，有回复自动弹出
+let selectedMeetingId = '';
+let transcriptSearch = '';
+let speakerFilter = 'all'; // 'all' | 'investor' | 'self'
+
+function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function fetchAndDecrypt(passcode, silent = false) {
+  const res = await fetch(`./data.enc.json?t=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('无法拉取加密数据');
+  const env = await res.json();
+  if (silent && env.updatedAt && env.updatedAt === lastUpdatedAt) return false;
+
+  const salt = b64ToBytes(env.salt);
+  const iv = b64ToBytes(env.iv);
+  const ciphertext = b64ToBytes(env.data);
+
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(passcode), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+    km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+  );
+  const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+  const json = JSON.parse(new TextDecoder().decode(plainBuf));
+  boardData = json;
+  lastUpdatedAt = env.updatedAt || '';
+  return true;
+}
+
+async function unlockWith(passcode) {
+  const errEl = document.getElementById('gateErr');
+  errEl.textContent = '';
+  try {
+    await fetchAndDecrypt(passcode, false);
+    activePass = passcode;
+    localStorage.setItem(PASS_KEY, passcode);
+    document.getElementById('gate').classList.add('hidden');
+    document.getElementById('app').classList.add('visible');
+    renderAll();
+    startPolling();
+  } catch (e) {
+    errEl.textContent = '口令不正确或数据加载失败，请重试';
+  }
+}
+
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    if (!activePass) return;
+    try {
+      const changed = await fetchAndDecrypt(activePass, true);
+      if (changed) { renderAll(); showToast('✨ 检测到最新融资进展，已自动同步'); }
+    } catch (e) {}
+  }, 30000);
+}
+
+function getFiltered() {
+  const items = boardData?.items || [];
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const tf = document.getElementById('typeFilter').value;
+  return items.filter(it => {
+    if (tf === 's-only' && !['S+','S'].includes(it.tier)) return false;
+    if (['usd','rmb','cvc','fa'].includes(tf) && it.type !== tf) return false;
+    const of = document.getElementById('ownerFilter').value;
+    if (of !== 'all' && !(it.owner || '').includes(of)) return false;
+    if (q) {
+      const hay = `${it.org} ${it.person} ${it.meeting} ${it.firmIntro} ${it.investorBio} ${it.statusDetail} ${it.next}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function tierBadge(t) {
+  if (t === 'S+') return `<span class="tier" style="background:#EA4335;color:#fff;">S+</span>`;
+  if (t === 'S')  return `<span class="tier" style="background:#1A73E8;color:#fff;">S</span>`;
+  if (t === 'A')  return `<span class="tier" style="background:#FEF7E0;color:#B06000;">A</span>`;
+  return `<span class="tier" style="background:#F1F3F4;color:#5F6368;">B</span>`;
+}
+
+function renderAll() {
+  if (!boardData) return;
+  const items = boardData.items || [];
+  document.getElementById('roundBadge').textContent = boardData.round || 'Seed Round · $1.5M';
+  document.getElementById('subMeta').textContent = `香港/海外主体 · 优先美元及一线双币 · 最后同步：${boardData.updatedDisplay || ''} · 维护：${boardData.maintainer || 'Eric'}`;
+
+  const al = boardData.alerts || [];
+  const ap = document.getElementById('alertPanel');
+  ap.style.display = al.length ? 'block' : 'none';
+  const lc = { red: '#D93025', yellow: '#B06000', blue: '#1A73E8' };
+  ap.innerHTML = `<div class="ctx-head"><h2>🚨 Tony × Eric 合并后需立即处理（${al.length}）</h2></div>` + al.map(a => `<div style="font-size:12.5px;padding:4px 0;color:${lc[a.level]||'#444'}">● ${esc(a.text)}</div>`).join('');
+  const hot = items.filter(i => i.stage === 'dd' || i.stage === 'scheduled');
+  document.getElementById('milestoneChips').innerHTML = hot.map(m => {
+    const isToday = (m.meeting || '').includes('今天');
+    const isDD = m.stage === 'dd';
+    const style = isToday ? 'background:#EA4335;color:#fff;' : isDD ? 'background:#8430CE;color:#fff;' : 'background:#E6F4EA;color:#1E8E3E;';
+    return `<button class="mchip" style="${style}" onclick="openDrawer('${m.id}')"><span>${esc(m.org.split(' ')[0])}</span><span style="opacity:0.9">${esc(m.meeting)}</span></button>`;
+  }).join('');
+
+  const total = items.length || 1;
+  const repliedCount = items.filter(i => REPLIED_STAGES.has(i.stage)).length;
+  const hiddenCount = items.length - repliedCount;
+  const q = document.getElementById('searchInput').value.trim();
+  const visibleStages = (showUnreplied || q) ? STAGES : STAGES.filter(st => REPLIED_STAGES.has(st.id));
+
+  const toggleBtn = document.getElementById('btnToggleUnreplied');
+  if (toggleBtn) {
+    if (showUnreplied) {
+      toggleBtn.classList.add('btn-active');
+      toggleBtn.textContent = `👁 全部显示（含未回复 ${hiddenCount}）`;
+    } else {
+      toggleBtn.classList.remove('btn-active');
+      toggleBtn.textContent = `🙈 已隐藏未回复 (${hiddenCount})`;
+    }
+  }
+
+  document.getElementById('funnelSummary').textContent = showUnreplied
+    ? `已回复 ${repliedCount} 家 / 总池 ${items.length} 条`
+    : `仅显示已回复 ${repliedCount} 家（已隐藏未回复 ${hiddenCount} 条）`;
+  document.getElementById('funnelBar').innerHTML = visibleStages.map(st => {
+    const cnt = items.filter(i => i.stage === st.id).length;
+    if (!cnt) return '';
+    const denom = showUnreplied ? total : (repliedCount || 1);
+    return `<span title="${st.title}: ${cnt}" style="width:${(cnt/denom*100).toFixed(1)}%;background:${st.color}"></span>`;
+  }).join('');
+
+  const list = getFiltered();
+  const mtgByInvestor = {};
+  (boardData.meetings || []).forEach(m => {
+    if (m.investorId) mtgByInvestor[m.investorId] = m;
+  });
+  const mtgCount = (boardData.meetings || []).length;
+  const rBadge = document.getElementById('reviewCountBadge');
+  if (rBadge) rBadge.textContent = mtgCount ? `(${mtgCount})` : '';
+
+  document.getElementById('bentoGrid').innerHTML = visibleStages.map(st => {
+    const group = list.filter(i => i.stage === st.id);
+    return `
+      <div class="stage-card">
+        <div class="stage-rail" style="background:${st.color}"></div>
+        <div class="stage-head" style="background:${st.soft}">
+          <div class="stage-head-left"><span class="stage-dot" style="background:${st.color}"></span><span class="stage-name">${st.title}</span></div>
+          <span class="stage-count" style="background:${st.color}">${group.length}</span>
+        </div>
+        <div>
+          ${group.length ? group.map(it => {
+            const tm = TYPE_META[it.type] || TYPE_META.rmb;
+            const linkedM = mtgByInvestor[it.id];
+            return `
+              <div class="inv-row" onclick="openDrawer('${it.id}')">
+                <div class="inv-top">
+                  <div class="inv-id">${tierBadge(it.tier)}<span class="org-name">${esc(it.org)}</span><span class="person-name">${esc(it.person)}</span></div>
+                  <div class="inv-tags">
+                    ${linkedM ? `<span class="chip" style="background:#F3E8FD;color:#8430CE">${linkedM.hasTranscript ? '🎙 含逐字稿' : '📝 会谈记录'}</span>` : ''}
+                    ${staleChip(it.lastWxTime)}
+                    <span class="chip" style="background:${tm.bg};color:${tm.color}">${tm.label}</span>
+                    ${it.meeting ? `<span class="chip" style="background:${st.soft};color:${st.color}">${esc(it.meeting)}</span>` : ''}
+                  </div>
+                </div>
+                <div class="inv-meta">下一步：${esc(it.next)}</div>
+                <div class="inv-sub">背景：${esc(it.firmIntro)}</div>
+                ${linkedM ? `<button class="inv-recap-link" onclick="event.stopPropagation();jumpToMeeting('${linkedM.id}')">🎙 对谈复盘：${esc(linkedM.dialogueLabel || linkedM.attendees)} →</button>` : ''}
+              </div>`;
+          }).join('') : `<div style="padding:18px;text-align:center;font-size:12px;color:var(--muted);">暂无匹配记录</div>`}
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('dossierView').innerHTML = visibleStages.map(st => {
+    const group = list.filter(i => i.stage === st.id);
+    if (!group.length) return '';
+    return `
+      <div>
+        <div class="dossier-group-title"><span class="stage-dot" style="background:${st.color}"></span><span>${st.title}（${group.length}）</span></div>
+        <div class="dossier-cards">
+          ${group.map(it => {
+            const tm = TYPE_META[it.type] || TYPE_META.rmb;
+            const linkedM = mtgByInvestor[it.id];
+            return `
+              <div class="d-card" onclick="openDrawer('${it.id}')">
+                <div class="d-head">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${tierBadge(it.tier)}<strong style="font-size:14px;">${esc(it.org)}</strong><span style="font-size:12.5px;color:var(--muted);">${esc(it.person)}</span></div>
+                  <div style="display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;">${linkedM ? `<span class="chip" style="background:#F3E8FD;color:#8430CE">${linkedM.hasTranscript ? '🎙 含逐字稿' : '📝 会谈记录'}</span>` : ''}<span class="chip" style="background:${tm.bg};color:${tm.color}">${tm.label}</span>${it.meeting ? `<span class="chip" style="background:${st.soft};color:${st.color}">${esc(it.meeting)}</span>` : ''}</div>
+                </div>
+                <div class="d-grid">
+                  <div class="d-box"><div class="d-box-label">🏢 机构介绍</div><div class="d-box-val">${esc(it.firmIntro)}</div></div>
+                  <div class="d-box"><div class="d-box-label">👤 投资人画像</div><div class="d-box-val">${esc(it.investorBio)}</div></div>
+                  <div class="d-box"><div class="d-box-label">📌 对接进展</div><div class="d-box-val">${esc(it.statusDetail)}</div></div>
+                  <div class="d-box" style="border-left:3px solid ${st.color}"><div class="d-box-label">🎯 下一步 · ${esc(it.owner || 'Eric')}</div><div class="d-box-val">${esc(it.next)}</div></div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  renderReviewView();
+}
+
+function highlightText(text, q) {
+  const safe = esc(text || '');
+  if (!q) return safe;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  return safe.replace(re, m => `<mark>${m}</mark>`);
+}
+
+function renderReviewView() {
+  const root = document.getElementById('reviewView');
+  if (!root || !boardData) return;
+  const report = boardData.reviewReport;
+  const meetings = boardData.meetings || [];
+  if (!selectedMeetingId && meetings.length) selectedMeetingId = meetings[0].id;
+  const curM = meetings.find(m => m.id === selectedMeetingId) || meetings[0] || null;
+  const q = transcriptSearch.trim();
+  const qLow = q.toLowerCase();
+
+  let html = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div class="rv-subtabs">
+        <button class="rv-subtab ${reviewSubTab === 'meetings' ? 'active' : ''}" onclick="setReviewSubTab('meetings')">🎙 单场对谈复盘（${meetings.length} 场）</button>
+        <button class="rv-subtab ${reviewSubTab === 'playbook' ? 'active' : ''}" onclick="setReviewSubTab('playbook')">📊 跨机构复盘总纲 &amp; Q&amp;A 口径库</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        ${report ? `<button class="btn btn-blue-soft" onclick="copyReviewReport()">📋 复制团队复盘总纲</button>` : ''}
+      </div>
+    </div>
+  `;
+
+  if (reviewSubTab === 'meetings') {
+    // Part 1 (Default): Individual Meeting Recaps — Who talked with whom + clean 5-part recap
+    html += `
+      <div class="rv-card" id="meetingDetailAnchor">
+        <div class="rv-head">
+          <div>
+            <div class="rv-title">🎙 投资人单场对谈复盘（明确标注「我方 ↔ 对方」与核心复盘）</div>
+            <div class="rv-sub">点击下方任一场次，查看「谁和谁对谈 → 一句话结论 → 对方核心提问 → 亮点与短板纠偏 → 行动待办 → 精校逐字稿」</div>
+          </div>
+          <div class="search-pill">
+            <svg width="14" height="14" fill="none" stroke="#5F6368" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="transcriptSearchInput" type="text" style="width:210px;" value="${esc(transcriptSearch)}" placeholder="搜索逐字稿 / 提问关键词..." oninput="onTranscriptSearch(this.value)" />
+          </div>
+        </div>
+
+        <div class="mtg-tabs">
+          ${meetings.map(m => {
+            const isSel = curM && m.id === curM.id;
+            const badgeText = m.transcriptSourceType === 'pending_tencent'
+              ? '⏳ 腾讯会议纪要同步中'
+              : (m.hasTranscript ? '🎙 含精校逐字稿' : '📝 复盘记录');
+            const badgeBg = m.transcriptSourceType === 'pending_tencent' ? '#FEF7E0' : '#E6F4EA';
+            const badgeCol = m.transcriptSourceType === 'pending_tencent' ? '#B06000' : '#1E8E3E';
+            return `
+              <button class="mtg-tab ${isSel ? 'active' : ''}" onclick="selectMeeting('${m.id}')">
+                <div class="mtg-tab-top">
+                  <span>📅 ${esc(m.date)} · ${esc((m.timeRange || '').split('（')[0])}</span>
+                  <span class="chip" style="background:${badgeBg};color:${badgeCol};">${badgeText}</span>
+                </div>
+                <div class="mtg-tab-pair">${esc(m.dialogueLabel || `${m.org} · ${m.investor}`)}</div>
+                <div class="mtg-tab-status">${esc(m.status || '')}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+    `;
+
+    if (curM) {
+      const ov = curM.overview || {};
+      const ourSide = curM.ourSide || [];
+      const invSide = curM.investorSide || [];
+      const goodItems = (ov.techAndPitchIntro || []).filter(tp => tp.assessment !== 'warn');
+      const warnItems = (ov.techAndPitchIntro || []).filter(tp => tp.assessment === 'warn');
+      const rawTs = curM.transcript || [];
+      const filteredTs = rawTs.filter(u => {
+        if (speakerFilter !== 'all' && u.role !== speakerFilter) return false;
+        if (qLow) return `${u.time} ${u.speaker} ${u.text}`.toLowerCase().includes(qLow);
+        return true;
+      });
+      const isPendingAudio = curM.transcriptSourceType === 'pending_tencent';
+
+      html += `
+        <div class="matchup-banner">
+          <div class="side-box ours">
+            <div class="side-label">🟢 我方参会（Zortex Vision）</div>
+            ${ourSide.length ? ourSide.map(p => `
+              <div class="person-pill"><strong>${esc(p.name)}</strong><span>${esc(p.title)}</span></div>
+            `).join('') : `<div class="person-pill"><strong>${esc(curM.attendees || 'Eric')}</strong></div>`}
+          </div>
+          <div class="matchup-vs">
+            <div class="vs-circle">↔</div>
+            <div class="vs-meta">${esc(curM.date)}<br/>${esc((curM.timeRange || '').split('（')[0])}<br/>${esc(curM.channel || '')}</div>
+          </div>
+          <div class="side-box theirs">
+            <div class="side-label">🟣 对方参会（${esc(curM.org)}）</div>
+            ${invSide.length ? invSide.map(p => `
+              <div class="person-pill"><strong>${esc(p.name)}</strong><span>${esc(p.title)}</span></div>
+              ${p.reportsTo ? `<div style="font-size:12px;color:#5F259F;font-weight:600;">↳ 决策链：${esc(p.reportsTo)}</div>` : ''}
+            `).join('') : `<div class="person-pill"><strong>${esc(curM.investor)}</strong></div>`}
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="chip" style="background:#E8F0FE;color:#1A73E8;">${esc(curM.tier)}</span>
+            <span class="chip" style="background:${curM.statusLevel === 'done' ? '#E6F4EA' : '#FEF7E0'};color:${curM.statusLevel === 'done' ? '#1E8E3E' : '#B06000'};">${esc(curM.status)}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${ov.kwunSummary ? `<button class="btn btn-green-soft" onclick="copyMeetingKwun('${curM.id}')">📋 复制发 Kwun 摘要</button>` : ''}
+            <button class="btn btn-purple-soft" onclick="copySingleMeetingReport('${curM.id}')">📋 复制本场复盘</button>
+            ${rawTs.length ? `<button class="btn btn-blue-soft" onclick="copySingleTranscript('${curM.id}')">📋 复制${isPendingAudio ? '时间线' : '完整逐字稿'}</button>` : ''}
+            ${curM.minutesUrl ? `<a class="btn" href="${esc(curM.minutesUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${curM.minutesUrl.includes('feishu') ? '🔗 飞书妙记' : '🔗 腾讯会议链接'}</a>` : ''}
+          </div>
+        </div>
+
+        <div class="rv-exec">
+          <div style="font-size:12px;font-weight:800;color:#1A73E8;">一、本场核心结论（一句话复盘）</div>
+          <div class="rv-exec-item">${esc(ov.conclusion || '')}</div>
+          <div style="font-size:11.5px;color:var(--muted);">完整决策链：${esc(curM.decisionLine || '')}</div>
+        </div>
+
+        <div>
+          <div class="mtg-sec-title" style="margin-bottom:8px;">
+            <span>二、对方核心提问与深层顾虑（共 ${(ov.investorQuestions || []).length} 个关键点）</span>
+          </div>
+          <div class="doubt-grid">
+            ${(ov.investorQuestions || []).map(iq => `
+              <div class="doubt-card yellow">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                  <div class="doubt-q">${esc(iq.title)}</div>
+                  <span class="chip" style="background:#E8F0FE;color:#1A73E8;">${esc(iq.timestamp)}</span>
+                </div>
+                <div class="doubt-row"><span class="doubt-label">对方深层顾虑：</span>${esc(iq.doubt)}</div>
+                <div class="doubt-row"><span class="doubt-label">我方当时回应：</span>${esc(iq.ourAnswer)}</div>
+                <div class="doubt-row" style="background:#fff;padding:6px 8px;border-radius:8px;border:1px solid var(--border-soft);"><span class="doubt-label" style="color:#8430CE;">复盘标准动作：</span>${esc(iq.followup)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="mtg-sec-title" style="margin-bottom:8px;"><span>三、本场复盘：有效亮点 vs 暴露短板与避坑</span></div>
+          <div class="rv-two-col">
+            <div class="rv-col-box">
+              <div class="rv-col-title" style="color:#1E8E3E;">✅ 打动对方的有效讲法与实证</div>
+              ${goodItems.length ? goodItems.map(tp => `
+                <div class="rv-mini good">
+                  <div class="rv-mini-title">
+                    <span>${esc(tp.dimension)}</span>
+                    <span class="chip" style="background:#E6F4EA;color:#1E8E3E;">${esc(tp.timestamp)}</span>
+                  </div>
+                  <div class="rv-mini-body">${esc(tp.content)}</div>
+                  <div class="rv-mini-meta">👍 效果：${esc(tp.note)}</div>
+                </div>
+              `).join('') : `<div style="font-size:12px;color:var(--muted);">暂无单独拆条</div>`}
+            </div>
+            <div class="rv-col-box">
+              <div class="rv-col-title" style="color:#D93025;">⚠️ 暴露的短板与下场避坑纠偏</div>
+              ${warnItems.map(tp => `
+                <div class="rv-mini red">
+                  <div class="rv-mini-title">
+                    <span>${esc(tp.dimension)}</span>
+                    <span class="chip" style="background:#FCE8E6;color:#D93025;">${esc(tp.timestamp)} · 需纠偏</span>
+                  </div>
+                  <div class="rv-mini-body">${esc(tp.content)}</div>
+                  <div class="rv-mini-meta">${esc(tp.note)}</div>
+                </div>
+              `).join('')}
+              ${(ov.lessonsAndPitfalls || []).map((l, idx) => `
+                <div class="rv-mini yellow">
+                  <div class="rv-mini-body"><strong>避坑 ${idx + 1}：</strong>${esc(l)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        ${(curM.actionItems && curM.actionItems.length) ? `
+          <div>
+            <div class="mtg-sec-title" style="margin-bottom:8px;"><span>四、本场明确待办与下一步分工</span></div>
+            <div class="action-grid">
+              ${curM.actionItems.map(a => `
+                <div class="action-card">
+                  <div style="display:flex;justify-content:space-between;gap:6px;font-weight:700;color:#8A4B00;">
+                    <span>👤 ${esc(a.owner)}</span>
+                    <span>⏰ ${esc(a.deadline)}</span>
+                  </div>
+                  <div style="color:#3C2A00;line-height:1.55;">${esc(a.task)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div>
+          <div class="mtg-sec-title" style="margin-bottom:8px;">
+            <span>${isPendingAudio ? `五、已核验会前/会后关键记录（共 ${rawTs.length} 条 · 腾讯会议完整音频纪要拉取中）` : `五、精校完整逐字稿（共 ${rawTs.length} 段${q ? ` · 当前命中 ${filteredTs.length} 段` : ''}）`}</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="pill-mini ${speakerFilter === 'all' ? 'active' : ''}" onclick="setSpeakerFilter('all')">全部对话</button>
+              <button class="pill-mini ${speakerFilter === 'investor' ? 'active' : ''}" onclick="setSpeakerFilter('investor')">只看对方提问</button>
+              <button class="pill-mini ${speakerFilter === 'self' ? 'active' : ''}" onclick="setSpeakerFilter('self')">只看我方发言</button>
+            </div>
+          </div>
+          ${isPendingAudio
+            ? `<div class="pending-banner">⏳ <strong>腾讯会议音频纪要拉取中：</strong>${esc(curM.transcriptNote || '')}</div>`
+            : (curM.transcriptNote ? `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">ℹ️ ${esc(curM.transcriptNote)}</div>` : '')
+          }
+          <div class="ts-list">
+            ${filteredTs.length ? filteredTs.map(u => {
+              const sideTag = u.role === 'investor' ? '对方' : '我方';
+              return `
+                <div class="ts-row ${esc(u.role || 'self')}">
+                  <span class="ts-time">${esc(u.time)}</span>
+                  <span class="ts-spk">[${sideTag}] ${esc(u.speaker)}</span>
+                  <div class="ts-txt">${highlightText(u.text, q)}</div>
+                </div>
+              `;
+            }).join('') : `<div style="padding:20px;text-align:center;font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:10px;">${rawTs.length ? '当前筛选/关键词下无匹配记录' : '本场暂无逐字稿（会后自动精校入库）'}</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    html += `</div>`;
+  } else if (report) {
+    // Part 2 (Sub-tab): Cross-institution Team Review & Standard Q&A Playbook
+    html += `
+      <div class="rv-card">
+        <div class="rv-head">
+          <div>
+            <div class="rv-title">📊 ${esc(report.title)}</div>
+            <div class="rv-sub">${esc(report.subtitle || '')}${report.updatedAt ? ` · 更新于 ${esc(report.updatedAt)}` : ''}</div>
+          </div>
+        </div>
+
+        <div class="rv-exec">
+          <div style="font-size:12px;font-weight:700;color:#1A73E8;">⚡ 一分钟总览（跨场次汇总给全团队的核心复盘结论）</div>
+          ${(report.executiveSummary || []).map((line, i) => `<div class="rv-exec-item"><strong>${i + 1}.</strong> ${esc(line)}</div>`).join('')}
+        </div>
+
+        <div class="rv-two-col">
+          <div class="rv-col-box">
+            <div class="rv-col-title" style="color:#1E8E3E;">✅ 经多场验证有效的介绍亮点</div>
+            ${(report.pitchWorkedWell || []).map(p => `
+              <div class="rv-mini good">
+                <div class="rv-mini-title"><span>${esc(p.topic)}</span></div>
+                <div class="rv-mini-body"><strong>现场讲法：</strong>${esc(p.howPitched)}</div>
+                <div class="rv-mini-meta">👍 反馈与价值：${esc(p.effect)}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="rv-col-box">
+            <div class="rv-col-title" style="color:#EA4335;">⚠️ 跨场次暴露的话术短板与避坑红线</div>
+            ${(report.pitchGapsAndFixes || []).map(g => {
+              const tagMap = { red: ['红线纠偏', '#FCE8E6', '#D93025'], yellow: ['技术必补', '#FEF7E0', '#B06000'], blue: ['话术升级', '#E8F0FE', '#1A73E8'] };
+              const tg = tagMap[g.severity] || tagMap.blue;
+              return `
+                <div class="rv-mini ${esc(g.severity || 'blue')}">
+                  <div class="rv-mini-title">
+                    <span>${esc(g.gap)}</span>
+                    <span class="chip" style="background:${tg[1]};color:${tg[2]}">${tg[0]}</span>
+                  </div>
+                  <div class="rv-mini-meta">📍 现场实证：${esc(g.evidence)}</div>
+                  <div class="rv-mini-body"><strong>💡 标准改法：</strong>${esc(g.fix)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="mtg-sec-title" style="margin-bottom:10px;">
+            <span>❓ 投资人高频问题与标准答法库（全员口径对齐）</span>
+            <span class="chip" style="background:#F3E8FD;color:#8430CE;">共 ${(report.investorDoubts || []).length} 题</span>
+          </div>
+          <div class="doubt-grid">
+            ${(report.investorDoubts || []).map(d => {
+              const sevMap = { red: ['🔴 口径红线', '#FCE8E6', '#D93025'], yellow: ['🟡 待研发补齐', '#FEF7E0', '#B06000'], green: ['🟢 已对齐', '#E6F4EA', '#1E8E3E'] };
+              const sv = sevMap[d.severity] || sevMap.green;
+              return `
+                <div class="doubt-card ${esc(d.severity || 'green')}">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <div class="doubt-q">${esc(d.id)} · ${esc(d.question)}</div>
+                    <span class="chip" style="background:${sv[1]};color:${sv[2]}">${sv[0]}</span>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--muted);">提问方：${esc(d.orgs)}</div>
+                  <div class="doubt-row"><span class="doubt-label">投资人深层顾虑：</span>${esc(d.deepConcern)}</div>
+                  <div class="doubt-row"><span class="doubt-label">当时现场回应：</span>${esc(d.currentResponse)}</div>
+                  <div class="doubt-row" style="background:#fff;padding:7px 9px;border-radius:8px;border:1px solid var(--border-soft);"><span class="doubt-label" style="color:#1A73E8;">标准答法 / 行动：</span>${esc(d.standardAnswer)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${(report.teamActionItems && report.teamActionItems.length) ? `
+          <div>
+            <div class="mtg-sec-title" style="margin-bottom:10px;"><span>🎯 下周硬仗前全团队准备分工</span></div>
+            <div class="action-grid">
+              ${report.teamActionItems.map(a => `
+                <div class="action-card">
+                  <div style="display:flex;justify-content:space-between;gap:6px;font-weight:700;color:#8A4B00;">
+                    <span>👤 ${esc(a.owner)}</span>
+                    <span>⏰ ${esc(a.deadline)}</span>
+                  </div>
+                  <div style="color:#3C2A00;line-height:1.55;">${esc(a.task)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  root.innerHTML = html;
+}
+
+function setReviewSubTab(tab) {
+  reviewSubTab = tab;
+  renderReviewView();
+}
+function selectMeeting(id) {
+  selectedMeetingId = id;
+  reviewSubTab = 'meetings';
+  renderReviewView();
+}
+function onTranscriptSearch(val) {
+  transcriptSearch = val;
+  renderReviewView();
+  const inp = document.getElementById('transcriptSearchInput');
+  if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+}
+function setSpeakerFilter(mode) {
+  speakerFilter = mode;
+  renderReviewView();
+}
+function switchView(view) {
+  activeView = view;
+  document.getElementById('bentoGrid').classList.toggle('hidden', view !== 'bento');
+  document.getElementById('dossierView').classList.toggle('active', view === 'dossier');
+  document.getElementById('reviewView').classList.toggle('active', view === 'review');
+  document.getElementById('btnViewBento').classList.toggle('btn-active', view === 'bento');
+  document.getElementById('btnViewDossier').classList.toggle('btn-active', view === 'dossier');
+  document.getElementById('btnViewReview').classList.toggle('btn-active', view === 'review');
+}
+function jumpToMeeting(meetingId) {
+  closeDrawer();
+  selectedMeetingId = meetingId;
+  reviewSubTab = 'meetings';
+  switchView('review');
+  renderReviewView();
+  setTimeout(() => {
+    const el = document.getElementById('meetingDetailAnchor');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
+}
+function copyReviewReport() {
+  const r = boardData?.reviewReport;
+  if (!r) return;
+  const lines = [`# ${r.title}（${r.updatedAt || ''}）\n`, '## 一、总览结论'];
+  (r.executiveSummary || []).forEach((s, i) => lines.push(`${i + 1}. ${s}`));
+  lines.push('\n## 二、我方技术与产品介绍亮点');
+  (r.pitchWorkedWell || []).forEach(p => lines.push(`- **${p.topic}**：${p.howPitched}（反馈：${p.effect}）`));
+  lines.push('\n## 三、话术短板与改进处方');
+  (r.pitchGapsAndFixes || []).forEach(g => lines.push(`- **${g.gap}**：${g.evidence} → 改进：${g.fix}`));
+  lines.push('\n## 四、投资人高频问题与标准答法');
+  (r.investorDoubts || []).forEach(d => lines.push(`- **${d.id} ${d.question}**（${d.orgs}）\n  - 深层疑惑：${d.deepConcern}\n  - 标准答法/待办：${d.standardAnswer}`));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('✅ 已复制团队复盘学习报告'));
+}
+function copyMeetingKwun(id) {
+  const m = (boardData?.meetings || []).find(x => x.id === id);
+  if (m?.overview?.kwunSummary) {
+    navigator.clipboard.writeText(m.overview.kwunSummary).then(() => showToast('✅ 已复制发 Kwun 同步摘要'));
+  }
+}
+function copySingleMeetingReport(id) {
+  const m = (boardData?.meetings || []).find(x => x.id === id);
+  if (!m) return;
+  const ov = m.overview || {};
+  const lines = [
+    `# 会谈复盘｜${m.date} ${m.dialogueLabel || `${m.org}（${m.investor}）`}`,
+    `- 对谈双方：${m.dialogueLabel || m.attendees}`,
+    `- 会议形式：${m.channel || m.timeRange}`,
+    `- 决策链：${m.decisionLine}`,
+    `- 状态：${m.status}`,
+    `- 核心结论：${ov.conclusion || ''}`,
+    '\n## 一、对方核心提问与深层顾虑'
+  ];
+  (ov.investorQuestions || []).forEach(q => lines.push(`- **${q.title}**（${q.timestamp}）\n  - 顾虑：${q.doubt}\n  - 回应：${q.ourAnswer}\n  - 跟进：${q.followup}`));
+  lines.push('\n## 二、亮点与短板纠偏');
+  (ov.techAndPitchIntro || []).forEach(t => lines.push(`- [${t.timestamp}] **${t.dimension}**：${t.content}（点评：${t.note}）`));
+  lines.push('\n## 三、避坑与行动待办');
+  (ov.lessonsAndPitfalls || []).forEach((l, i) => lines.push(`${i + 1}. ${l}`));
+  (m.actionItems || []).forEach(a => lines.push(`- [${a.owner}｜${a.deadline}] ${a.task}`));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('✅ 已复制本场复盘'));
+}
+function copySingleTranscript(id) {
+  const m = (boardData?.meetings || []).find(x => x.id === id);
+  if (!m || !(m.transcript || []).length) return;
+  const lines = [`# 精校完整逐字稿｜${m.date} ${m.org}（${m.investor}）\n`];
+  m.transcript.forEach(u => lines.push(`- [${u.time}] **${u.speaker}**：${u.text}`));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('✅ 已复制精校完整逐字稿'));
+}
+
+function openDrawer(id) {
+  const it = (boardData?.items || []).find(x => x.id === id);
+  if (!it) return;
+  const st = STAGES.find(s => s.id === it.stage) || STAGES[0];
+  const tm = TYPE_META[it.type] || TYPE_META.rmb;
+  document.getElementById('dOrgTitle').textContent = it.org;
+  document.getElementById('dPersonSub').textContent = it.person;
+  document.getElementById('dBadges').innerHTML = `${tierBadge(it.tier)}<span class="chip" style="background:${st.soft};color:${st.color}">${st.title}</span><span class="chip" style="background:${tm.bg};color:${tm.color}">${tm.label}</span>${it.meeting ? `<span class="chip" style="background:#F1F3F4;color:#1F1F1F;">📅 ${esc(it.meeting)}</span>` : ''}`;
+  document.getElementById('dFirmIntro').textContent = it.firmIntro || '-';
+  document.getElementById('dInvestorBio').textContent = it.investorBio || '-';
+  document.getElementById('dStatusDetail').textContent = it.statusDetail || '-';
+  document.getElementById('dMeetingVal').textContent = it.meeting || '待定';
+  document.getElementById('dOwnerVal').textContent = it.owner || 'Eric';
+  document.getElementById('dNextVal').textContent = it.next || '-';
+
+  const linkedM = (boardData?.meetings || []).find(m => m.investorId === it.id);
+  const mBox = document.getElementById('dMeetingBox');
+  if (linkedM) {
+    mBox.style.display = 'block';
+    document.getElementById('dMeetingBadge').textContent = linkedM.transcriptSourceType === 'pending_tencent' ? '⏳ 腾讯会议纪要同步中' : (linkedM.hasTranscript ? `🎙 精校逐字稿 (${(linkedM.transcript || []).length}段)` : '📝 会谈复盘');
+    document.getElementById('dMeetingSummary').innerHTML = `<div style="font-weight:700;color:#1F1F1F;margin-bottom:4px;">对谈双方：${esc(linkedM.dialogueLabel || linkedM.attendees)}</div><div>${esc((linkedM.overview && linkedM.overview.conclusion) || linkedM.status || '')}</div>`;
+    document.getElementById('btnJumpToMeeting').onclick = () => jumpToMeeting(linkedM.id);
+  } else {
+    mBox.style.display = 'none';
+  }
+  document.getElementById('drawerBackdrop').classList.add('open');
+}
+function closeDrawer() { document.getElementById('drawerBackdrop').classList.remove('open'); }
+document.getElementById('drawerBackdrop').onclick = e => { if (e.target.id === 'drawerBackdrop') closeDrawer(); };
+
+function toggleContext() { document.getElementById('contextPanel').classList.toggle('hidden'); }
+document.getElementById('btnContext').onclick = toggleContext;
+document.getElementById('searchInput').oninput = renderAll;
+document.getElementById('typeFilter').onchange = renderAll;
+document.getElementById('ownerFilter').onchange = renderAll;
+
+document.getElementById('btnToggleUnreplied').onclick = () => {
+  showUnreplied = !showUnreplied;
+  renderAll();
+  showToast(showUnreplied ? '已展开未回复与储备池' : '已隐藏未回复机构，仅显示已回复推进');
+};
+document.getElementById('btnViewBento').onclick = () => switchView('bento');
+document.getElementById('btnViewDossier').onclick = () => switchView('dossier');
+document.getElementById('btnViewReview').onclick = () => switchView('review');
+
+document.getElementById('btnRefresh').onclick = async () => {
+  try {
+    const changed = await fetchAndDecrypt(activePass, false);
+    renderAll();
+    showToast(changed ? '✅ 已拉取最新进展' : '已是最新状态');
+  } catch (e) { showToast('刷新失败，请检查网络'); }
+};
+
+document.getElementById('btnCopySummary').onclick = () => {
+  const items = boardData?.items || [];
+  const lines = [`# Zortex Vision 种子轮 ($1.5M) 融资进展（${boardData.updatedDisplay || ''}）\n`];
+  for (const st of STAGES) {
+    const arr = items.filter(i => i.stage === st.id);
+    if (!arr.length) continue;
+    lines.push(`## ${st.title}（${arr.length}）`);
+    for (const i of arr) {
+      lines.push(`- **${i.org}**（${i.person}｜${i.tier}｜${TYPE_META[i.type]?.label}${i.meeting ? '｜'+i.meeting : ''}）`);
+      lines.push(`  - 进展：${i.statusDetail}`);
+      lines.push(`  - 下一步（${i.owner || 'Eric'}）：${i.next}`);
+    }
+    lines.push('');
+  }
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('已复制团队同步周报'));
+};
+
+document.getElementById('btnExportCsv').onclick = () => {
+  const items = boardData?.items || [];
+  const sm = Object.fromEntries(STAGES.map(s => [s.id, s.title]));
+  const header = ['机构','投资人','阶段','优先级','属性','关键节点','配合角色','机构介绍','投资人画像','对接进展','下一步'];
+  const rows = items.map(i => [i.org,i.person,sm[i.stage],i.tier,TYPE_META[i.type]?.label,i.meeting,i.owner,i.firmIntro,i.investorBio,i.statusDetail,i.next]
+    .map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','));
+  const blob = new Blob(['\uFEFF'+[header.join(','),...rows].join('\n')], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Zortex实时融资推进看板.csv'; a.click();
+  showToast('已导出 CSV');
+};
+
+document.getElementById('btnLogout').onclick = () => {
+  localStorage.removeItem(PASS_KEY);
+  location.hash = '';
+  location.reload();
+};
+
+document.getElementById('btnUnlock').onclick = () => unlockWith(document.getElementById('passInput').value.trim());
+document.getElementById('passInput').onkeydown = e => { if (e.key === 'Enter') unlockWith(e.target.value.trim()); };
+
+// Auto-unlock from URL hash (#k=...) or saved passcode
+(async function init() {
+  const m = location.hash.match(/k=([^&]+)/);
+  const hashPass = m ? decodeURIComponent(m[1]) : '';
+  const savedPass = localStorage.getItem(PASS_KEY) || '';
+  const candidate = hashPass || savedPass;
+  if (candidate) {
+    document.getElementById('passInput').value = candidate;
+    await unlockWith(candidate);
+  }
+})();
+</script>
+</body>
+</html>
